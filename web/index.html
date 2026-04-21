@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Processing</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        h1 { 
+            color: #333; 
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #333;
+            margin: 0 0 15px 0;
+            font-size: 18px;
+        }
+        .section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        form { margin: 0; }
+        form div {
+            margin-bottom: 12px;
+        }
+        form label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 16px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button:hover { background: #0056b3; }
+        .task { 
+            border: 1px solid #ddd; 
+            padding: 15px; 
+            margin-bottom: 12px; 
+            border-radius: 4px;
+            background: #fafafa;
+        }
+        .status { 
+            font-weight: bold; 
+            padding: 4px 8px; 
+            border-radius: 3px; 
+            display: inline-block;
+            font-size: 13px;
+            margin-left: 10px;
+        }
+        .pending { background: #fff3cd; color: #333; }
+        .processing { background: #cce5ff; color: #333; animation: pulse 1s infinite; }
+        .completed { background: #d4edda; color: #333; }
+        .failed { background: #f8d7da; color: #333; }
+        .result { margin-top: 10px; font-size: 13px; }
+        .result-row { margin: 5px 0; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .message { 
+            padding: 12px; 
+            margin-top: 10px; 
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        #uploadMsg { width: 100%; }
+        #tasksList { width: 100%; }
+        .refresh-btn {
+            display: block;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Data Processing</h1>
+        
+        <div class="section">
+            <h2>Upload Dataset</h2>
+            <form id="uploadForm">
+                <div>
+                    <label>Dataset ID (optional):</label>
+                    <input type="text" id="datasetId" placeholder="e.g., ds_001">
+                </div>
+                <div>
+                    <label>JSON File:</label>
+                    <input type="file" id="jsonFile" accept=".json" required>
+                </div>
+                <button type="submit">Upload</button>
+            </form>
+            <div id="uploadMsg"></div>
+        </div>
+
+        <div class="section">
+            <h2>Tasks</h2>
+            <button class="refresh-btn" onclick="refreshTasks()">Refresh</button>
+            <div id="tasksList"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("uploadForm").addEventListener("submit", handleUpload);
+        setInterval(refreshTasks, 2000);
+        refreshTasks();
+
+        async function handleUpload(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById("jsonFile");
+            const datasetIdInput = document.getElementById("datasetId");
+            const msgDiv = document.getElementById("uploadMsg");
+            
+            if (!fileInput.files.length) {
+                msgDiv.innerHTML = '<div class="message error">Select a file</div>';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            if (datasetIdInput.value) formData.append("dataset_id", datasetIdInput.value);
+
+            try {
+                const res = await fetch("/datasets", { method: "POST", body: formData });
+                if (res.ok || res.status === 202) {
+                    const data = await res.json();
+                    msgDiv.innerHTML = `<div class="message success">✓ Uploaded! Task: ${data.task_id.slice(0, 8)}...</div>`;
+                    fileInput.value = "";
+                    datasetIdInput.value = "";
+                    refreshTasks();
+                } else {
+                    const err = await res.json();
+                    msgDiv.innerHTML = `<div class="message error">✗ ${err.detail || "Upload failed"}</div>`;
+                }
+            } catch (error) {
+                msgDiv.innerHTML = `<div class="message error">✗ Error: ${error.message}</div>`;
+            }
+        }
+
+        async function refreshTasks() {
+            try {
+                const res = await fetch("/tasks");
+                if (res.ok) {
+                    const tasks = await res.json();
+                    const list = document.getElementById("tasksList");
+                    
+                    if (!tasks.length) {
+                        list.innerHTML = "<p>No tasks yet</p>";
+                        return;
+                    }
+                    
+                    list.innerHTML = tasks.map(t => `
+                        <div class="task">
+                            <strong>${t.dataset_id}</strong>
+                            <span class="status ${t.status}">${t.status}</span>
+                            <div style="font-size: 11px; color: #666; margin-top: 5px;">${new Date(t.created_at).toLocaleString()}</div>
+                            ${t.result ? `
+                                <div class="result">
+                                    <div class="result-row">Records: ${t.result.record_count} (Invalid: ${t.result.invalid_records})</div>
+                                    <div class="result-row">Average: ${t.result.average_value}</div>
+                                    <div class="result-row">Categories: ${Object.entries(t.result.category_summary).map(([k,v]) => `${k}:${v}`).join(", ")}</div>
+                                </div>
+                            ` : ""}
+                            ${t.error ? `<div style="color: red; margin-top: 5px;">Error: ${t.error}</div>` : ""}
+                        </div>
+                    `).join("");
+                }
+            } catch (error) {
+                console.error("Refresh failed:", error);
+            }
+        }
+    </script>
+</body>
+</html>
