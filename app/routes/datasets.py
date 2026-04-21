@@ -17,7 +17,7 @@ router = APIRouter()
 async def upload_dataset(
     file: UploadFile = File(...),
     dataset_id: str = Form(default=None),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     """
     Upload a dataset JSON file and create a processing task.
@@ -75,10 +75,7 @@ async def upload_dataset(
     # Create task in database
     try:
         task = TaskService.create_task(
-            task_id=task_id,
-            dataset_id=final_dataset_id,
-            file_path=file_path,
-            db=db
+            task_id=task_id, dataset_id=final_dataset_id, file_path=file_path, db=db
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to create task: {str(e)}")
@@ -94,7 +91,7 @@ async def upload_dataset(
         task_id=task_id,
         dataset_id=final_dataset_id,
         status="pending",
-        message="File uploaded successfully. Processing will begin shortly."
+        message="File uploaded successfully. Processing will begin shortly.",
     )
 
 
@@ -133,7 +130,7 @@ async def get_task(task_id: str, db: Session = Depends(get_db)):
         result=result_obj,
         error=task.error,
         created_at=task.created_at,
-        updated_at=task.updated_at
+        updated_at=task.updated_at,
     )
 
 
@@ -158,14 +155,16 @@ async def list_tasks(db: Session = Depends(get_db)):
             except (json.JSONDecodeError, ValueError):
                 pass
 
-        response.append(TaskResponse(
-            task_id=task.id,
-            dataset_id=task.dataset_id,
-            status=task.status.value,
-            result=result_obj,
-            error=task.error,
-            created_at=task.created_at,
-            updated_at=task.updated_at
-        ))
+        response.append(
+            TaskResponse(
+                task_id=task.id,
+                dataset_id=task.dataset_id,
+                status=task.status.value,
+                result=result_obj,
+                error=task.error,
+                created_at=task.created_at,
+                updated_at=task.updated_at,
+            )
+        )
 
     return response

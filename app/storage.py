@@ -74,6 +74,7 @@ class FileStorage:
             task_id: Unique task identifier
         """
         import shutil
+
         task_dir = STORAGE_DIR / task_id
         if task_dir.exists():
             shutil.rmtree(task_dir)

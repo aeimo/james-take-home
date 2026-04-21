@@ -41,17 +41,9 @@ def process_dataset(self, task_id: str):
         result = DatasetProcessor.process(dataset_id, records)
 
         # Save result to database
-        TaskService.update_status(
-            task_id,
-            TaskStatus.COMPLETED,
-            result=result
-        )
+        TaskService.update_status(task_id, TaskStatus.COMPLETED, result=result)
 
-        return {
-            "status": "success",
-            "task_id": task_id,
-            "result": result
-        }
+        return {"status": "success", "task_id": task_id, "result": result}
 
     except FileNotFoundError as e:
         error_msg = f"File not found: {str(e)}"

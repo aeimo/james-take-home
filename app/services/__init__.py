@@ -10,12 +10,7 @@ class TaskService:
     """
 
     @staticmethod
-    def create_task(
-        task_id: str,
-        dataset_id: str,
-        file_path: str,
-        db=None
-    ) -> Task:
+    def create_task(task_id: str, dataset_id: str, file_path: str, db=None) -> Task:
         """
         Create a new task with status PENDING.
 
@@ -57,7 +52,7 @@ class TaskService:
         status: TaskStatus,
         result: Optional[Dict[str, Any]] = None,
         error: Optional[str] = None,
-        db=None
+        db=None,
     ) -> Optional[Task]:
         """
         Update task status and optionally set result or error.

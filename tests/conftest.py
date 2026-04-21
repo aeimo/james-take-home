@@ -1,6 +1,7 @@
 """
 Pytest configuration and shared fixtures.
 """
+
 import pytest
 import os
 import shutil
@@ -14,14 +15,14 @@ os.environ["ENV"] = "testing"
 def cleanup_storage():
     """Clean up storage directory before and after tests."""
     storage_dir = Path(__file__).parent.parent / "storage"
-    
+
     # Clean before tests
     if storage_dir.exists():
         shutil.rmtree(storage_dir)
     storage_dir.mkdir(exist_ok=True)
-    
+
     yield
-    
+
     # Clean after tests
     if storage_dir.exists():
         shutil.rmtree(storage_dir)
@@ -34,4 +35,3 @@ def cleanup_db_after():
     db_path = Path(__file__).parent.parent / "app.db"
     if db_path.exists():
         db_path.unlink()
-

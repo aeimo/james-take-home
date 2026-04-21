@@ -13,7 +13,7 @@ init_db()
 app = FastAPI(
     title="Data Processing Web System",
     description="Asynchronous dataset processing and task tracking",
-    version="1.0.0"
+    version="1.0.0",
 )
 
 # Add CORS middleware
@@ -41,7 +41,7 @@ async def root():
         "message": "Data Processing Web System",
         "api_docs": "/docs",
         "redoc": "/redoc",
-        "ui": "/static/index.html"
+        "ui": "/static/index.html",
     }
 
 
@@ -53,4 +53,5 @@ async def health():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

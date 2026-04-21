@@ -12,9 +12,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "B"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["dataset_id"] == "ds_001"
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
@@ -27,11 +27,16 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": "A"},
             {"id": "r2", "timestamp": "invalid", "value": 20, "category": "B"},  # Invalid timestamp
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},
-            {"id": "r4", "timestamp": "2026-01-01T10:03:00Z", "value": "not_a_number", "category": "A"},  # Invalid value
+            {
+                "id": "r4",
+                "timestamp": "2026-01-01T10:03:00Z",
+                "value": "not_a_number",
+                "category": "A",
+            },  # Invalid value
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 4
         assert result["invalid_records"] == 2
         assert result["average_value"] == 20.0  # (10 + 30) / 2
@@ -44,9 +49,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "category": "B"},  # Missing value
             {"timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},  # Missing id
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 3
         assert result["average_value"] == 0.0
@@ -55,7 +60,7 @@ class TestDatasetProcessor:
     def test_process_empty_records(self):
         """Test processing empty dataset."""
         result = DatasetProcessor.process("ds_001", [])
-        
+
         assert result["record_count"] == 0
         assert result["invalid_records"] == 0
         assert result["average_value"] == 0.0
@@ -67,9 +72,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "invalid", "value": 10, "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": "bad", "category": "B"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 2
         assert result["average_value"] == 0.0
@@ -81,9 +86,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 10.5, "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20.3, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["average_value"] == pytest.approx(15.4, abs=0.01)
 
     def test_validate_record_null_fields(self):
@@ -94,9 +99,9 @@ class TestDatasetProcessor:
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": None, "category": "A"},
             {"id": "r4", "timestamp": "2026-01-01T10:03:00Z", "value": 30, "category": None},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 4
         assert result["invalid_records"] == 4
 
@@ -106,9 +111,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": ""},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 1
         assert result["category_summary"] == {"A": 1}
@@ -116,19 +121,24 @@ class TestDatasetProcessor:
     def test_process_non_list_records(self):
         """Test handling of non-list records parameter."""
         result = DatasetProcessor.process("ds_001", None)
-        
+
         assert result["record_count"] == 0
         assert result["invalid_records"] == 0
 
     def test_multiple_categories(self):
         """Test aggregation with many categories."""
         records = [
-            {"id": f"r{i}", "timestamp": "2026-01-01T10:00:00Z", "value": i, "category": chr(65 + (i % 5))}
+            {
+                "id": f"r{i}",
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": i,
+                "category": chr(65 + (i % 5)),
+            }
             for i in range(1, 11)
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 10
         assert result["invalid_records"] == 0
         assert len(result["category_summary"]) == 5  # A, B, C, D, E
@@ -141,9 +151,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "B"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": -5, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         assert result["average_value"] == pytest.approx(1.67, abs=0.01)  # (-10 + 20 + -5) / 3
@@ -156,9 +166,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 10, "category": "A"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 0, "category": "B"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         assert result["average_value"] == pytest.approx(3.33, abs=0.01)  # (0 + 10 + 0) / 3
@@ -170,9 +180,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 1e10, "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 2e10, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
         assert result["average_value"] == pytest.approx(1.5e10, rel=1e-9)
@@ -183,9 +193,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 0.1, "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 0.3, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
         # Average is (0.1 + 0.3) / 2 = 0.2, rounded to 2 decimals = 0.2
@@ -198,9 +208,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20.5, "category": "A"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["average_value"] == pytest.approx(20.17, abs=0.01)
 
     def test_process_value_as_string_number(self):
@@ -209,9 +219,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": "10", "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 1
         assert result["average_value"] == 20.0
@@ -224,9 +234,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:00:00+00:00", "value": 20, "category": "A"},
             {"id": "r3", "timestamp": "2026-01-01T10:00:00", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         # All should be valid
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
@@ -238,9 +248,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "invalid-date", "value": 20, "category": "A"},
             {"id": "r3", "timestamp": "2026-13-45T99:99:99Z", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 3
 
@@ -250,9 +260,9 @@ class TestDatasetProcessor:
             {"id": "r1", "timestamp": "2026-01-01T10:00:00.123Z", "value": 10, "category": "A"},
             {"id": "r2", "timestamp": "2026-01-01T10:00:00.999999Z", "value": 20, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
 
@@ -264,9 +274,9 @@ class TestDatasetProcessor:
             {"id": "r@#$%", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "B"},
             {"id": "r 1", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         assert result["average_value"] == 20.0
@@ -278,9 +288,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "B_2"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "C/D"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         assert result["category_summary"] == {"A-1": 1, "B_2": 1, "C/D": 1}
@@ -288,12 +298,22 @@ class TestDatasetProcessor:
     def test_process_unicode_in_id_category(self):
         """Test records with unicode characters in id/category."""
         records = [
-            {"id": "r1_日本", "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": "カテゴリA"},
-            {"id": "r2_中文", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "类别B"},
+            {
+                "id": "r1_日本",
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": 10,
+                "category": "カテゴリA",
+            },
+            {
+                "id": "r2_中文",
+                "timestamp": "2026-01-01T10:01:00Z",
+                "value": 20,
+                "category": "类别B",
+            },
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
         assert len(result["category_summary"]) == 2
@@ -302,14 +322,19 @@ class TestDatasetProcessor:
         """Test records with very long id and category strings."""
         long_id = "r" + "x" * 1000
         long_category = "C" * 1000
-        
+
         records = [
-            {"id": long_id, "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": long_category},
+            {
+                "id": long_id,
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": 10,
+                "category": long_category,
+            },
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
         assert result["category_summary"][long_category] == 1
@@ -321,9 +346,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "a"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         assert result["category_summary"] == {"A": 2, "a": 1}
@@ -335,9 +360,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "2"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "1"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["category_summary"] == {"1": 2, "2": 1}
 
     def test_process_category_with_spaces(self):
@@ -347,9 +372,9 @@ class TestDatasetProcessor:
             {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "A"},
             {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": 30, "category": "A B"},
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 3
         assert result["invalid_records"] == 0
         # Spaces should be preserved (not trimmed) - different categories
@@ -362,21 +387,19 @@ class TestDatasetProcessor:
             {"id": f"r{i}", "timestamp": "2026-01-01T10:00:00Z", "value": 42, "category": "A"}
             for i in range(5)
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 5
         assert result["invalid_records"] == 0
         assert result["average_value"] == 42.0
 
     def test_process_single_valid_record(self):
         """Test with just one valid record."""
-        records = [
-            {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 100, "category": "A"}
-        ]
-        
+        records = [{"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 100, "category": "A"}]
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 1
         assert result["invalid_records"] == 0
         assert result["average_value"] == 100.0
@@ -385,12 +408,17 @@ class TestDatasetProcessor:
     def test_process_many_records(self):
         """Test processing a large number of records."""
         records = [
-            {"id": f"r{i}", "timestamp": "2026-01-01T10:00:00Z", "value": i, "category": f"C{i % 10}"}
+            {
+                "id": f"r{i}",
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": i,
+                "category": f"C{i % 10}",
+            }
             for i in range(1, 1001)
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 1000
         assert result["invalid_records"] == 0
         assert result["average_value"] == pytest.approx(500.5, abs=1)
@@ -399,12 +427,25 @@ class TestDatasetProcessor:
     def test_process_extra_fields_ignored(self):
         """Test that extra fields in records are ignored."""
         records = [
-            {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": "A", "extra": "ignored", "another": 123},
-            {"id": "r2", "timestamp": "2026-01-01T10:01:00Z", "value": 20, "category": "B", "metadata": {"nested": "data"}},
+            {
+                "id": "r1",
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": 10,
+                "category": "A",
+                "extra": "ignored",
+                "another": 123,
+            },
+            {
+                "id": "r2",
+                "timestamp": "2026-01-01T10:01:00Z",
+                "value": 20,
+                "category": "B",
+                "metadata": {"nested": "data"},
+            },
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 2
         assert result["invalid_records"] == 0
         assert result["average_value"] == 15.0
@@ -412,15 +453,25 @@ class TestDatasetProcessor:
     def test_process_mixing_valid_with_various_invalid_types(self):
         """Test mixing valid records with various types of invalid data."""
         records = [
-            {"id": "r1", "timestamp": "2026-01-01T10:00:00Z", "value": 10, "category": "A"},  # Valid
+            {
+                "id": "r1",
+                "timestamp": "2026-01-01T10:00:00Z",
+                "value": 10,
+                "category": "A",
+            },  # Valid
             {"id": "r2", "value": 20, "category": "B"},  # Missing timestamp
-            {"id": "r3", "timestamp": "2026-01-01T10:02:00Z", "value": "bad", "category": "C"},  # Invalid value (string)
+            {
+                "id": "r3",
+                "timestamp": "2026-01-01T10:02:00Z",
+                "value": "bad",
+                "category": "C",
+            },  # Invalid value (string)
             {"timestamp": "2026-01-01T10:03:00Z", "value": 40, "category": "D"},  # Missing id
             {"id": "r5", "timestamp": "2026-01-01T10:04:00Z", "value": 50},  # Missing category
         ]
-        
+
         result = DatasetProcessor.process("ds_001", records)
-        
+
         assert result["record_count"] == 5
         assert result["invalid_records"] == 4
         assert result["average_value"] == 10.0

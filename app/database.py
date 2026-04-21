@@ -8,17 +8,9 @@ from app.config import DATABASE_URL
 
 # Use check_same_thread=False for development/testing
 # For production with SQLite, consider using PostgreSQL
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    echo=False
-)
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False}, echo=False)
 
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
-)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 

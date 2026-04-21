@@ -7,11 +7,7 @@ redis_url = CELERY_BROKER_URL
 if ENV != "production" and os.getenv("DOCKER_ENV") != "true":
     redis_url = "redis://localhost:6379/0"
 
-celery_app = Celery(
-    "data_processing",
-    broker=redis_url,
-    backend=redis_url
-)
+celery_app = Celery("data_processing", broker=redis_url, backend=redis_url)
 
 # Configure Celery
 celery_app.conf.update(

@@ -5,6 +5,7 @@ from typing import Optional, Dict, Any, Union, List
 
 class Record(BaseModel):
     """Single record in the dataset."""
+
     id: str
     timestamp: str
     value: Union[float, int]
@@ -13,12 +14,14 @@ class Record(BaseModel):
 
 class DatasetInput(BaseModel):
     """Input dataset JSON schema."""
+
     dataset_id: str
     records: List[Record]
 
 
 class ProcessingResult(BaseModel):
     """Result of processing a dataset."""
+
     dataset_id: str
     record_count: int
     category_summary: Dict[str, int]
@@ -28,6 +31,7 @@ class ProcessingResult(BaseModel):
 
 class TaskResponse(BaseModel):
     """API response for a task."""
+
     task_id: str
     dataset_id: str
     status: str
@@ -42,6 +46,7 @@ class TaskResponse(BaseModel):
 
 class UploadResponse(BaseModel):
     """Response when file is uploaded."""
+
     task_id: str
     dataset_id: str
     status: str
